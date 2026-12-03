@@ -467,3 +467,9 @@ or apply that file's conventions here (e.g. `%USERPROFILE%\<Name>.ps1` external 
   accordingly.
 
 - **Location (v59, app 2.14.0):** DEFAULT_LOCATION is Toronto, Ontario, Canada. The Settings location input shows live Open-Meteo suggestions (geocodePlaces + #locList); the saved location comes from the tapped suggestion or the best match. Open-Meteo geocoding matches the city name only, so never send a full comma string to it (that was the old Toronto bug). Weather cache is keyed by lat,lon.
+
+- **Backup exception (user request, 2026-11-19):** do NOT sync or push this folder (other\mindfulness) to the AutoBat-Backup repo any more. Everything else in AUTO BAT and the %USERPROFILE% scripts is still backed up as usual. Earlier copies already in the backup repo were left untouched.
+
+- **Self-update (v2.15.0, cache v63).** service-worker.js is network-first (cache: 'no-cache', offline fallback to cache). The page calls eg.update() on load and when the app becomes visible, and reloads once on controllerchange, so a newer upload shows immediately. Still bump CACHE_NAME on every release so the browser sees a changed service worker.
+
+- **Rahu/Ketu node option (v2.16.0, cache v69).** Transit tab has a Mean/True node selector (#selNode, key mindfulMoonNodeMode.v1, in SAFE_KEYS, default mean = Drik Panchang default). True node = osculating node from the Moon's position+velocity (	rTrueNode), nutation removed, Lahiri subtracted; matches Swiss Ephemeris at J2000 (123.95°) and stays within ~1.85° of mean. Retro flag is computed numerically for true node; mean is always retrograde.

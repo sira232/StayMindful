@@ -52,7 +52,7 @@ panels and a live moon-phase orb on Home.
 
 Planet positions use the bundled astronomy-engine library (MIT licence),
 checked against Swiss Ephemeris to within about 10 arcseconds (Lahiri
-ayanamsa, mean Rahu/Ketu). Tithi, yoga and karana times use the same engine.
+ayanamsa, Rahu/Ketu mean or true node, your choice on the Transit tab). Tithi, yoga and karana times use the same engine.
 The guidance is general awareness based on classical Vedic ideas, not
 prediction or advice.
 
