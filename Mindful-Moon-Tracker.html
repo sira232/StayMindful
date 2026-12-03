@@ -1567,9 +1567,10 @@ var TITHI_NAMES = ['Pratipada','Dwitiya','Tritiya','Chaturthi','Panchami','Shash
 // inauspicious ones are flagged bad.
 // VERSIONING: bump APP_VERSION + APP_BUILD (= service-worker CACHE_NAME number) and
 // add a line at the TOP of APP_CHANGELOG on every release.
-var APP_VERSION = '2.15.2';
-var APP_BUILD = 65;
+var APP_VERSION = '2.15.3';
+var APP_BUILD = 66;
 var APP_CHANGELOG = [
+    ['2.15.3', 'No more automatic backup files. Your data is kept safe inside the app; save a backup file only when you want one (single file name).'],
     ['2.15.2', 'Weather is fetched fresh on every open (no stale cache), refreshes every 10 minutes, and shows Offline instead of a cloud if it cannot load.'],
     ['2.15.1', 'Birth place now has live suggestions; pick one and the chart is calculated right away.'],
     ['2.15.0', 'Checks for a newer version every time you open the app and updates itself right away.'],
@@ -3477,7 +3478,7 @@ document.getElementById('btnMoreMoods').addEventListener('click', function () {
 var SAFE_KEYS = [STORAGE_KEY, NOTES_KEY, USER_CHART_KEY, PARTNER_KEY, GENDER_KEY, USER_LOCATION_KEY, BIRTH_KEY, 'mindfulMoonInsightRange.v1'];
 var LAST_BACKUP_KEY = 'mindfulMoonLastBackup.v1';
 var BACKUP_SNOOZE_KEY = 'mindfulMoonBackupSnooze.v1';
-var BACKUP_DUE_DAYS = 7;
+var BACKUP_DUE_DAYS = 30;
 var SAFE_DB = 'mindfulMoonSafe';
 var SAFE_STORE = 'kv';
 var safePersisted = false;
@@ -3608,9 +3609,7 @@ function updateBackupBanner() {
 }
 
 function backupFileName() {
-    var d = new Date();
-    function p(n) { return (n < 10 ? '0' : '') + n; }
-    return 'stay-mindful-backup-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '.json';
+    return 'stay-mindful-backup.json';
 }
 
 function saveBackupFile() {
@@ -3675,18 +3674,7 @@ document.getElementById('fileImport').addEventListener('change', function (ev) {
 
 // updateSafeStatus() is refreshed by showTab('settings').
 
-// Browsers only allow downloads from a user gesture, so "automatic" backup piggybacks
-// on the first tap of the day after AUTO_BACKUP_DAYS without a saved file. Chrome may
-// ask once to allow multiple downloads; if blocked, the banner remains as a fallback.
-var AUTO_BACKUP_DAYS = 3;
-document.addEventListener('click', function (ev) {
-    if (ev.target.closest && ev.target.closest('#btnExport, #btnBannerSave, #btnShareBackup, #btnImport')) { return; }
-    if (!hasUserData()) { return; }
-    var last = getLastBackup();
-    if (!last || daysSince(last) >= AUTO_BACKUP_DAYS) { saveBackupFile(); }
-}, true);
-
-// Startup: if localStorage was wiped but the IndexedDB mirror survived, restore
+// No automatic downloads: the app already keeps a live copy of your data in protected\r\n// browser storage (IndexedDB mirror). A backup file is only saved when you tap the button.\r\n\r\n// Startup: if localStorage was wiped but the IndexedDB mirror survived, restore
 // it automatically; otherwise make sure the mirror exists for current users.
 if (hasUserData()) {
     idbPut(buildBackup());
