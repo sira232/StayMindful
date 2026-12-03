@@ -692,6 +692,13 @@
     body { letter-spacing: -.005em; }
     h1, .page-title, .settings-panel .settings-title, .mh-card .settings-title, #tab-transit .tr-card .settings-title, .now-panel .now-moon, body .mh-hero .mh-vara, .g-profile .g-pname { letter-spacing: -.02em; font-weight: 800; }
     .nav-btn { letter-spacing: .01em; }
+    .nav-btn .ni { display: inline-flex; }
+    .nav-btn .ni svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .nav-btn { color: #7b7589; }
+    .nav-btn.on { color: var(--gold); }
+    .nav-btn .ni, .nav-btn.on .ni { filter: none; opacity: 1; }
+    .weather-badge .weather-icon { display: flex; justify-content: center; color: var(--gold); }
+    .weather-badge .weather-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 </style>
 </head>
 <body>
@@ -1091,13 +1098,13 @@
 </div>
 
 <nav class="bottom-nav" id="bottomNav"><div class="inner">
-    <button type="button" class="nav-btn on" data-tab="home"><span class="ni">🏠</span>Home</button>
-    <button type="button" class="nav-btn" data-tab="journal"><span class="ni">📓</span>Journal</button>
-    <button type="button" class="nav-btn" data-tab="guide"><span class="ni">🌙</span>Guide</button>
-    <button type="button" class="nav-btn" data-tab="muhurta"><span class="ni">🕉️</span>Muhurta</button>
-    <button type="button" class="nav-btn" data-tab="transit"><span class="ni">🪐</span>Transit</button>
-    <button type="button" class="nav-btn" data-tab="insights"><span class="ni">📊</span>Insights</button>
-    <button type="button" class="nav-btn" data-tab="settings"><span class="ni">⚙️</span>Settings</button>
+    <button type="button" class="nav-btn on" data-tab="home"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"/></svg></span>Home</button>
+    <button type="button" class="nav-btn" data-tab="journal"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h11a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z"/><path d="M6 18a2 2 0 0 1 2-2h11"/></svg></span>Journal</button>
+    <button type="button" class="nav-btn" data-tab="guide"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.4 6.4 0 0 0 9.7 9.7z"/></svg></span>Guide</button>
+    <button type="button" class="nav-btn" data-tab="muhurta"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>Muhurta</button>
+    <button type="button" class="nav-btn" data-tab="transit"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(-28 12 12)"/></svg></span>Transit</button>
+    <button type="button" class="nav-btn" data-tab="insights"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 19.5V11M12 19.5V4.5M18.5 19.5v-6"/></svg></span>Insights</button>
+    <button type="button" class="nav-btn" data-tab="settings"><span class="ni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M18 7.5h2M4 16.5h2M11 16.5h9"/><circle cx="15.5" cy="7.5" r="2.2"/><circle cx="8.5" cy="16.5" r="2.2"/></svg></span>Settings</button>
 </div></nav>
 
 <!-- astronomy-engine 2.1.19 (MIT, Don Cross) - bundled for the Transit tab -->
@@ -1579,9 +1586,10 @@ var TITHI_NAMES = ['Pratipada','Dwitiya','Tritiya','Chaturthi','Panchami','Shash
 // inauspicious ones are flagged bad.
 // VERSIONING: bump APP_VERSION + APP_BUILD (= service-worker CACHE_NAME number) and
 // add a line at the TOP of APP_CHANGELOG on every release.
-var APP_VERSION = '2.17.1';
-var APP_BUILD = 71;
+var APP_VERSION = '2.18.0';
+var APP_BUILD = 72;
 var APP_CHANGELOG = [
+    ['2.18.0', 'Refined line icons for the navigation bar and weather replace the colourful emoji.'],
     ['2.17.1', 'Weather now averages five forecast models (they often disagree on cloud) and adds Mostly Cloudy; tap the badge for the details.'],
     ['2.17.0', 'New look: a refined, modern typeface (Plus Jakarta Sans) across every tab, built in so it works offline.'],
     ['2.16.0', 'Transit: choose Mean or True node for Rahu/Ketu (default stays Mean).'],
@@ -3292,11 +3300,23 @@ function weatherConsensus(cur) {
     return { display: display, detail: (temps.length ? Math.round(avg(temps)) + '°C, ' : '') + cloud + '% cloud (avg of ' + clouds.length + ' models)' };
 }
 
+var WX_SVG = {
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+    moon: '<path d="M19.5 14.2A8 8 0 1 1 9.8 4.5a6.4 6.4 0 0 0 9.7 9.7z"/>',
+    part: '<circle cx="8.5" cy="8.5" r="3"/><path d="M8.5 2.5v1.5M2.5 8.5H4M4.3 4.3l1 1M12.7 4.3l-1 1"/><path d="M8 19.5h9a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8 13.2a3.2 3.2 0 0 0 0 6.3z"/>',
+    cloud: '<path d="M7 19h10.5a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.4 10.6 4.2 4.2 0 0 0 7 19z"/>',
+    rain: '<path d="M7 15h10.5a3.8 3.8 0 0 0 .5-7.57A6 6 0 0 0 6.4 6.6 4 4 0 0 0 7 15z"/><path d="M8.5 18.5l-1 2M12.5 18.5l-1 2M16.5 18.5l-1 2"/>',
+    snow: '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/>',
+    off: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.7 2.6 14.3 0 17M12 3.5c-2.6 2.7-2.6 14.3 0 17"/>'
+};
+function wxKey(icon) {
+    return { '☀️': 'sun', '🌙': 'moon', '🌤️': 'part', '⛅': 'part', '☁️': 'cloud', '🌧️': 'rain', '❄️': 'snow', '🌐': 'off' }[icon] || 'cloud';
+}
 function renderWeather(display, detail) {
     var iconEl = document.getElementById('weatherIcon');
     var labelEl = document.getElementById('weatherLabel');
     if (!iconEl || !labelEl) return;
-    iconEl.textContent = display.icon;
+    iconEl.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + WX_SVG[wxKey(display.icon)] + '</svg>';
     labelEl.textContent = display.label;
     var badge = document.getElementById('weatherBadge');
     if (badge) badge.title = getActiveLocation().name + (detail ? ' · ' + detail : '');
