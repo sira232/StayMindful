@@ -1586,9 +1586,10 @@ var TITHI_NAMES = ['Pratipada','Dwitiya','Tritiya','Chaturthi','Panchami','Shash
 // inauspicious ones are flagged bad.
 // VERSIONING: bump APP_VERSION + APP_BUILD (= service-worker CACHE_NAME number) and
 // add a line at the TOP of APP_CHANGELOG on every release.
-var APP_VERSION = '2.18.0';
-var APP_BUILD = 72;
+var APP_VERSION = '2.18.1';
+var APP_BUILD = 73;
 var APP_CHANGELOG = [
+    ['2.18.1', 'Rashi chart is easier to read: larger planet labels, numbered sign badges and a highlighted Lagna house.'],
     ['2.18.0', 'Refined line icons for the navigation bar and weather replace the colourful emoji.'],
     ['2.17.1', 'Weather now averages five forecast models (they often disagree on cloud) and adds Mostly Cloudy; tap the badge for the details.'],
     ['2.17.0', 'New look: a refined, modern typeface (Plus Jakarta Sans) across every tab, built in so it works offline.'],
@@ -2180,12 +2181,12 @@ function trBadge(name) {
 }
 
 var TR_HOUSE = [null,
-    { c: [200, 85], n: [200, 165], per: 2 }, { c: [100, 35], n: [100, 86], per: 2 },
-    { c: [42, 100], n: [86, 100], per: 1 }, { c: [100, 200], n: [160, 200], per: 2 },
-    { c: [42, 300], n: [86, 300], per: 1 }, { c: [100, 365], n: [100, 314], per: 2 },
-    { c: [200, 315], n: [200, 240], per: 2 }, { c: [300, 365], n: [300, 314], per: 2 },
-    { c: [358, 300], n: [314, 300], per: 1 }, { c: [300, 200], n: [240, 200], per: 2 },
-    { c: [358, 100], n: [314, 100], per: 1 }, { c: [300, 35], n: [300, 86], per: 2 }
+    { c: [200, 85], n: [200, 165], per: 2 }, { c: [100, 35], n: [118, 66], per: 2 },
+    { c: [46, 100], n: [70, 118], per: 1 }, { c: [100, 200], n: [160, 200], per: 2 },
+    { c: [46, 305], n: [64, 270], per: 1 }, { c: [100, 365], n: [118, 334], per: 2 },
+    { c: [200, 315], n: [200, 240], per: 2 }, { c: [300, 365], n: [282, 334], per: 2 },
+    { c: [354, 305], n: [336, 270], per: 1 }, { c: [300, 200], n: [240, 200], per: 2 },
+    { c: [354, 100], n: [330, 118], per: 1 }, { c: [300, 35], n: [282, 66], per: 2 }
 ];
 var trCustom = null;
 var trLastKey = '';
@@ -2198,23 +2199,25 @@ function trSvg(rows) {
         (byHouse[h] = byHouse[h] || []).push(r);
     });
     var s = '<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="North Indian rashi chart" font-family="system-ui,sans-serif">' +
-        '<rect x="1" y="1" width="398" height="398" fill="#fffdf7" stroke="#b8943a" stroke-width="2.5" rx="8"/>' +
-        '<g fill="#f6ecd0" opacity=".8"><polygon points="100,100 200,1 300,100 200,200"/><polygon points="100,100 1,200 100,300 200,200"/><polygon points="100,300 200,399 300,300 200,200"/><polygon points="300,100 399,200 300,300 200,200"/></g>' +
-        '<path d="M1 1L399 399M399 1L1 399M200 1L399 200L200 399L1 200Z" fill="none" stroke="#b8943a" stroke-width="1.5"/>';
+        '<rect x="1" y="1" width="398" height="398" fill="#fffdf7" stroke="#b8943a" stroke-width="2" rx="10"/>' +
+        '<g fill="#f6ecd0" opacity=".55"><polygon points="100,100 200,1 300,100 200,200"/><polygon points="100,100 1,200 100,300 200,200"/><polygon points="100,300 200,399 300,300 200,200"/><polygon points="300,100 399,200 300,300 200,200"/></g>' +
+        '<path d="M1 1L399 399M399 1L1 399M200 1L399 200L200 399L1 200Z" fill="none" stroke="#c9a94f" stroke-width="1.2"/>';
     for (var h = 1; h <= 12; h++) {
         var P = TR_HOUSE[h];
         var signNo = ((lagna.sign + h - 1) % 12) + 1;
-        s += '<text x="' + P.n[0] + '" y="' + P.n[1] + '" text-anchor="middle" dominant-baseline="middle" font-size="11" fill="#a39a82">' + signNo + '</text>';
+        s += '<circle cx="' + P.n[0] + '" cy="' + P.n[1] + '" r="11" fill="' + (h === 1 ? '#b8943a' : '#efe6cc') + '"/>' +
+            '<text x="' + P.n[0] + '" y="' + (P.n[1] + 0.5) + '" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" fill="' + (h === 1 ? '#fff' : '#7a6a3a') + '">' + signNo + '</text>';
         var items = (byHouse[h] || []).slice().sort(function (a, b) { return (a.name === 'Lagna' ? -1 : 0) - (b.name === 'Lagna' ? -1 : 0); });
+        var per = items.length > 4 ? 2 : (P.per > 1 && items.length > 2 ? 2 : 1);
         var lines = [];
-        for (var i = 0; i < items.length; i += P.per) { lines.push(items.slice(i, i + P.per)); }
-        var lh = 15, y0 = P.c[1] - (lines.length - 1) * lh / 2;
+        for (var i = 0; i < items.length; i += per) { lines.push(items.slice(i, i + per)); }
+        var lh = 19, y0 = P.c[1] - (lines.length - 1) * lh / 2;
         lines.forEach(function (line, li) {
-            s += '<text x="' + P.c[0] + '" y="' + (y0 + li * lh) + '" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="#2b2418">';
+            s += '<text x="' + P.c[0] + '" y="' + (y0 + li * lh) + '" text-anchor="middle" dominant-baseline="middle" font-size="14" fill="#2b2418">';
             line.forEach(function (r, k) {
-                s += (k ? '<tspan dx="5">' : '<tspan>') +
-                    '<tspan font-weight="700" fill="' + TR_COLOR[r.name] + '">' + TR_ABBR[r.name] + '</tspan> ' + r.deg + '°' +
-                    (r.retro ? '<tspan fill="#c0392b" font-weight="700" font-size="9"> R</tspan>' : '') + '</tspan>';
+                s += (k ? '<tspan dx="8">' : '<tspan>') +
+                    '<tspan font-weight="800" fill="' + TR_COLOR[r.name] + '">' + TR_ABBR[r.name] + '</tspan> ' + r.deg + '°' +
+                    (r.retro ? '<tspan fill="#c0392b" font-weight="800" font-size="10"> R</tspan>' : '') + '</tspan>';
             });
             s += '</text>';
         });
